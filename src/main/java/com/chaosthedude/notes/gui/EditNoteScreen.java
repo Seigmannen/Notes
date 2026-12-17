@@ -22,6 +22,7 @@ public class EditNoteScreen extends Screen {
 	private NotesButton insertBiomeButton;
 	private NotesButton insertChunkButton;
 	private NotesButton insertCoordsButton;
+	private NotesButton addCheckboxButton;
 	private NotesButton cancelButton;
 	private NotesTitleField noteTitleField;
 	private NotesTextField noteTextField;
@@ -56,14 +57,14 @@ public class EditNoteScreen extends Screen {
 
 	@Override
 	public void tick() {
-		insertBiomeButton.active = insertChunkButton.active = insertCoordsButton.active = noteTextField.isFocused();
+		insertBiomeButton.active = insertChunkButton.active = insertCoordsButton.active = addCheckboxButton.active = noteTextField.isFocused();
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		boolean ret = super.mouseClicked(event, doubleClick);
 		if (setTextFieldFocused) {
-			// Change focus back to the text field after clicking the biome, coords, or chunk button
+			// Change focus back to the text field after clicking the biome, coords, chunk, or checkbox button
 			setFocused(noteTextField);
 			setTextFieldFocused = false;
 		}
@@ -130,6 +131,10 @@ public class EditNoteScreen extends Screen {
 			insertCoords();
 			setTextFieldFocused = true;
 		}));
+		addCheckboxButton = addRenderableWidget(new NotesButton(10, 175, 110, 20, Component.translatable("notes.addCheckbox"), (onPress) -> {
+			noteTextField.insertCheckbox();
+			setTextFieldFocused = true;
+		}));
 		cancelButton = addRenderableWidget(new NotesButton(10, height - 30, 110, 20, Component.translatable("gui.cancel"), (onPress) -> {
 			minecraft.gui.setScreen(parentScreen);
 		}));
@@ -137,6 +142,7 @@ public class EditNoteScreen extends Screen {
 		insertBiomeButton.active = false;
 		insertChunkButton.active = false;
 		insertCoordsButton.active = false;
+		addCheckboxButton.active = false;
 	}
 
 	private void setupTextFields() {
@@ -149,6 +155,8 @@ public class EditNoteScreen extends Screen {
 		noteTextField = addRenderableWidget(new NotesTextField(font, 130, 85, width - 140, height - 95));
 		noteTextField.setValue(note.getFilteredText());
 		noteTextField.setScrollAmount(0);
+		// Checkboxes can be changed with the mouse, which doesn't otherwise update the note
+		noteTextField.setValueListener(note::setText);
 		if (!newNote) {
 			setFocused(noteTextField);
 		}

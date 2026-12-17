@@ -6,14 +6,21 @@ import java.util.List;
 import com.chaosthedude.notes.Notes;
 import com.chaosthedude.notes.config.NotesConfig;
 import com.chaosthedude.notes.note.Note;
+import com.chaosthedude.notes.util.NoteLine;
 import com.chaosthedude.notes.util.RenderUtils;
-import com.chaosthedude.notes.util.StringUtils;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 public class ViewNoteScreen extends Screen {
+
+	private static final int TEXT_X = 160;
+	private static final int TEXT_Y = 40;
+	private static final int LINES_PER_PAGE = 16;
 
 	private final Screen parentScreen;
 	private NotesButton doneButton;
@@ -24,7 +31,7 @@ public class ViewNoteScreen extends Screen {
 	private NotesButton nextButton;
 	private Note note;
 	private int page;
-	private List<String> pages;
+	private List<List<NoteLine>> pages;
 
 	public ViewNoteScreen(Screen parentScreen, Note note) {
 		super(Component.literal(note.getTitle()));
@@ -32,8 +39,8 @@ public class ViewNoteScreen extends Screen {
 		this.note = note;
 
 		page = 0;
-		pages = new ArrayList<String>();
-		pages.add("");
+		pages = new ArrayList<List<NoteLine>>();
+		pages.add(List.of());
 	}
 
 	@Override
@@ -56,8 +63,29 @@ public class ViewNoteScreen extends Screen {
 	}
 
 	public void displayNote(GuiGraphicsExtractor guiGraphics) {
-		List<String> lines = RenderUtils.splitStringToWidth(pages.get(page), width - 200);
-		RenderUtils.renderSplitString(guiGraphics, lines, 160, 40, 0xffffffff);
+		RenderUtils.renderLines(guiGraphics, pages.get(page), TEXT_X, TEXT_Y, 0xffffffff);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		return super.mouseClicked(event, doubleClick) || (event.isLeftMouse() && toggleCheckboxAt(event.x(), event.y()));
+	}
+
+	private boolean toggleCheckboxAt(double mouseX, double mouseY) {
+		final List<NoteLine> lines = pages.get(page);
+		final int index = RenderUtils.getCheckboxAt(lines, TEXT_X, TEXT_Y, mouseX, mouseY);
+		if (index < 0) {
+			return false;
+		}
+
+		note.toggleCheckbox(lines.get(index).checkboxLine());
+		if (isPinned()) {
+			// The pinned note may be a different instance of the same note
+			Notes.pinnedNote = note;
+		}
+		setupPages();
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		return true;
 	}
 
 	private void setupButtons() {
@@ -91,28 +119,15 @@ public class ViewNoteScreen extends Screen {
 
 	private void setupPages() {
 		if (note != null) {
-			final List<String> lines = NotesConfig.wrapNote ? RenderUtils.splitStringToWidth(note.getFilteredText(), width - 200) : StringUtils.wrapToWidth(note.getFilteredText(), width - 200);
-			pages = new ArrayList<String>();
-			int lineCount = 0;
-			String page = "";
-			for (String line : lines) {
-				if (lineCount > 15) {
-					pages.add(page);
-					page = "";
-					lineCount = 0;
-				}
-
-				page = page + line + "\n";
-				lineCount++;
-			}
-
-			if (!page.isEmpty()) {
-				pages.add(page);
+			final List<NoteLine> lines = NoteLine.split(note.getFilteredText(), width - 200, NotesConfig.wrapNote);
+			pages = new ArrayList<List<NoteLine>>();
+			for (int i = 0; i < lines.size(); i += LINES_PER_PAGE) {
+				pages.add(lines.subList(i, Math.min(i + LINES_PER_PAGE, lines.size())));
 			}
 		}
 
 		if (pages.isEmpty()) {
-			pages.add("");
+			pages.add(List.of());
 		}
 	}
 

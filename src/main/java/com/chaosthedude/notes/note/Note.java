@@ -18,6 +18,7 @@ import java.util.List;
 
 import com.chaosthedude.notes.Notes;
 import com.chaosthedude.notes.config.NotesConfig;
+import com.chaosthedude.notes.util.CheckboxUtils;
 import com.chaosthedude.notes.util.FileUtils;
 import com.chaosthedude.notes.util.RenderUtils;
 import com.chaosthedude.notes.util.StringUtils;
@@ -184,6 +185,20 @@ public class Note {
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+		}
+	}
+
+	// Toggles the checkbox on the given line and saves the note
+	public void toggleCheckbox(int line) {
+		final String lineText = CheckboxUtils.getLine(rawText, line);
+		if (saveFile.exists()) {
+			// The file may have been changed since it was loaded, so make sure not to overwrite those changes
+			update();
+		}
+
+		if (lineText.equals(CheckboxUtils.getLine(rawText, line))) {
+			rawText = CheckboxUtils.toggle(rawText, line);
+			save();
 		}
 	}
 

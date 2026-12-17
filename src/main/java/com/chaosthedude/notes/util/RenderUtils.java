@@ -5,11 +5,16 @@ import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
 public class RenderUtils {
 
+	public static final int CHECKBOX_SIZE = 7;
+	public static final int CHECKBOX_INDENT = CHECKBOX_SIZE + 4;
+
+	private static final int CHECKED_COLOR = 0xff808080;
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 
 	public static List<String> splitStringToWidth(String str, int maxWidth) {
@@ -21,35 +26,60 @@ public class RenderUtils {
 	}
 
 	// Intermediary so we can check if any lines were removed
-	public static List<String> splitStringToHeight(List<String> widthSplitStrings, int maxHeight) {
-		List<String> splitStrings = new ArrayList<String>();
+	public static List<NoteLine> splitLinesToHeight(List<NoteLine> widthSplitLines, int maxHeight) {
+		List<NoteLine> splitLines = new ArrayList<NoteLine>();
 		int height = 0;
-		for (String line : widthSplitStrings) {
+		for (NoteLine line : widthSplitLines) {
 			// Check if we have room for this line before adding it
 			height += CLIENT.font.lineHeight;
 			if (height > maxHeight) {
 				break;
 			}
-			splitStrings.add(line);
+			splitLines.add(line);
 		}
-		return splitStrings;
+		return splitLines;
 	}
 
-	public static List<String> splitStringToWidthAndHeight(String str, int maxWidth, int maxHeight) {
-		return splitStringToHeight(splitStringToWidth(str, maxWidth), maxHeight);
-	}
-
-	public static void renderSplitString(GuiGraphicsExtractor guiGraphics, List<String> splitString, int x, int y, int color) {
-		for (String s : splitString) {
-			guiGraphics.text(CLIENT.font, s, x, y, color, true);
+	public static void renderLines(GuiGraphicsExtractor guiGraphics, List<NoteLine> lines, int x, int y, int color) {
+		for (NoteLine line : lines) {
+			final int textX = x + line.getIndent();
+			if (line.hasCheckbox()) {
+				renderCheckbox(guiGraphics, x, y, line.checked(), line.checked() ? CHECKED_COLOR : color);
+			}
+			if (line.checked()) {
+				guiGraphics.text(CLIENT.font, Component.literal(line.text()).withStyle(Style.EMPTY.withStrikethrough(true)), textX, y, CHECKED_COLOR, true);
+			} else {
+				guiGraphics.text(CLIENT.font, line.text(), textX, y, color, true);
+			}
 			y += CLIENT.font.lineHeight;
 		}
 	}
 
-	public static int getSplitStringWidth(List<String> splitString, int wrapWidth) {
+	// Returns the index of the displayed line whose checkbox is at the mouse position when rendered at the given position, or -1 if there is none
+	public static int getCheckboxAt(List<NoteLine> lines, int x, int y, double mouseX, double mouseY) {
+		if (mouseX < x - 2 || mouseX >= x + CHECKBOX_INDENT || mouseY < y) {
+			return -1;
+		}
+
+		final int index = (int) (mouseY - y) / CLIENT.font.lineHeight;
+		return index < lines.size() && lines.get(index).hasCheckbox() ? index : -1;
+	}
+
+	private static void renderCheckbox(GuiGraphicsExtractor guiGraphics, int x, int y, boolean checked, int color) {
+		guiGraphics.outline(x, y, CHECKBOX_SIZE, CHECKBOX_SIZE, color);
+		if (checked) {
+			// Check mark inside of the outline, one pixel per column
+			final int[] rows = { 3, 4, 5, 3, 2 };
+			for (int i = 0; i < rows.length; i++) {
+				guiGraphics.fill(x + 1 + i, y + rows[i] - 1, x + 2 + i, y + rows[i] + 1, 0xff55ff55);
+			}
+		}
+	}
+
+	public static int getLinesWidth(List<NoteLine> lines) {
 		int width = 0;
-		for (String line : splitString) {
-			final int stringWidth = CLIENT.font.width(line);
+		for (NoteLine line : lines) {
+			final int stringWidth = line.getIndent() + CLIENT.font.width(line.text());
 			if (stringWidth > width) {
 				width = stringWidth;
 			}
@@ -58,8 +88,8 @@ public class RenderUtils {
 		return width;
 	}
 
-	public static int getSplitStringHeight(List<String> splitString, int wrapWidth) {
-		return CLIENT.font.lineHeight * splitString.size();
+	public static int getLinesHeight(List<NoteLine> lines) {
+		return CLIENT.font.lineHeight * lines.size();
 	}
 
 	// Returns the X position at which text with the given width should start rendering, assuming padding of 5 on each side

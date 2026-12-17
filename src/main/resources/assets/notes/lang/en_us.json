@@ -8,6 +8,7 @@
     "notes.selectNote": "Select Note",
 
     "_comment": "BUTTONS",
+    "notes.addCheckbox": "Add Checkbox",
     "notes.biome": "Biome",
     "notes.chunk": "Chunk",
     "notes.coordinates": "Coordinates",
@@ -36,6 +37,7 @@
 
     "_comment": "KEYBINDS",
     "key.openNotes": "Open Notes",
+    "key.usePinnedNote": "Click Pinned Note Checkboxes",
 
     "_comment": "STRINGS",
     "notes.confirmDelete": "Delete this note?",
