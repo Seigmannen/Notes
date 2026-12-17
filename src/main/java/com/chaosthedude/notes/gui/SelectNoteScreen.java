@@ -29,8 +29,8 @@ public class SelectNoteScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, I18n.get("notes.selectNote"), 130 + ((width - 140) / 2), 15, 0xffffffff);
 	}
 

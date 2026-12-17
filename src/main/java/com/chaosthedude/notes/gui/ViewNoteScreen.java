@@ -49,8 +49,8 @@ public class ViewNoteScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, title.getString(), width / 2 + 60, 15, -1);
 		displayNote(guiGraphics);
 	}

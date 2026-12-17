@@ -17,7 +17,6 @@ import com.chaosthedude.notes.util.RenderUtils;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.util.Mth;
@@ -30,8 +29,8 @@ public class HudMixin {
 	@Final
 	private Minecraft minecraft;
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At(value = "TAIL"))
-	private void renderPinnedNote(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo info) {
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "TAIL"))
+	private void renderPinnedNote(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
 		if (!minecraft.gui.hud.isHidden() && (minecraft.gui.screen() == null || minecraft.gui.screen() instanceof ChatScreen)) {
 			if (Notes.pinnedNote != null && Notes.pinnedNote.isValidScope()) {
 				final int maxWidth = Mth.floor(minecraft.getWindow().getGuiScaledWidth() * NotesConfig.pinnedWidthScale);

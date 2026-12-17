@@ -22,10 +22,10 @@ import com.chaosthedude.notes.util.FileUtils;
 import com.chaosthedude.notes.util.RenderUtils;
 import com.chaosthedude.notes.util.StringUtils;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.util.FileUtil;
 
 public class Note {
 
@@ -150,7 +150,7 @@ public class Note {
 
 	public String getSaveName() {
 		String saveDirName = title.trim();
-		for (char c : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
+		for (char c : FileUtil.ILLEGAL_FILE_CHARACTERS) {
 			saveDirName = saveDirName.replace(c, '_');
 		}
 

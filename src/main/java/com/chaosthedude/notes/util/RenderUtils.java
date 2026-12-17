@@ -15,7 +15,7 @@ public class RenderUtils {
 	public static List<String> splitStringToWidth(String str, int maxWidth) {
 		List<String> splitStrings = new ArrayList<String>();
 		for (FormattedText text : CLIENT.font.getSplitter().splitLines(str, maxWidth, Style.EMPTY)) {
-			splitStrings.add(text.getString());
+			splitStrings.add(text.getString(Integer.MAX_VALUE));
 		}
 		return splitStrings;
 	}

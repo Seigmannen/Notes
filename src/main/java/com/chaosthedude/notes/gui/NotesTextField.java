@@ -20,7 +20,7 @@ public class NotesTextField extends MultiLineEditBox {
 	}
 
 	@Override
-	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics) {
         if (scrollable()) {
         	int backgroundFillColor = RenderUtils.getBackgroundColor(false, false);
 			int scrollbarFillColor = RenderUtils.getBackgroundColor(true, true);

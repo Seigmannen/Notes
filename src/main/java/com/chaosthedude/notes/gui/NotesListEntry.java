@@ -27,7 +27,7 @@ public class NotesListEntry extends ObjectSelectionList.Entry<NotesListEntry> {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+	public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovering) {
 		Component titleComponent = Component.literal(note.getTitle());
 		Component scopeComponent = Component.literal(" (").withColor(0xff808080).append(Component.translatable(note.getScope().getUnlocalizedName()).withColor(0xff808080).append(Component.literal(") ").withColor(0xff808080)));
 		Component pinnedComponent = note.isPinned() ? Component.translatable("notes.pinned") : Component.empty();
@@ -58,7 +58,7 @@ public class NotesListEntry extends ObjectSelectionList.Entry<NotesListEntry> {
 	}
 
 	public void loadNote() {
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 		if (NotesConfig.useInGameViewer || !note.tryOpenExternal()) {
 			mc.gui.setScreen(new ViewNoteScreen(parentScreen, note));
 		}

@@ -29,12 +29,12 @@ public class NotesList extends ObjectSelectionList<NotesListEntry> {
 	}
 
 	@Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         enableScissor(guiGraphics);
         extractListBackground(guiGraphics);
-        extractListItems(guiGraphics, mouseX, mouseY, partialTicks);
+        extractListItems(guiGraphics);
         guiGraphics.disableScissor();
-        extractScrollbar(guiGraphics, mouseX, mouseY);
+        extractScrollbar(guiGraphics);
     }
 
 	@Override
@@ -54,7 +54,7 @@ public class NotesList extends ObjectSelectionList<NotesListEntry> {
 	}
 
 	@Override
-	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics) {
 		if (scrollable()) {
 			int backgroundFillColor = RenderUtils.getBackgroundColor(false, false);
 			int scrollbarFillColor = RenderUtils.getBackgroundColor(true, true);

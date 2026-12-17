@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -52,7 +52,7 @@ public final class StringUtils {
 
 	public static String filterFileName(String s) {
 		String filtered = s;
-		for (char c : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
+		for (char c : FileUtil.ILLEGAL_FILE_CHARACTERS) {
 			filtered = filtered.replace(String.valueOf(c), "~");
 		}
 
