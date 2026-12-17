@@ -1,3 +1,15 @@
+## Version 2.4.0
+### Fabric 26.4
+*Modified version by Seigmannen, based on Notes by MattCzyr (ChaosTheDude)*
+- Updated to Fabric 26.4
+- Added checkboxes to notes, stored as plain text (`[ ] ` and `[x] `) at the start of a line
+- Added an "Add Checkbox" button to the note edit screen
+- Checkboxes can be toggled by clicking them when viewing or editing a note
+- Checkboxes on the pinned note can be toggled while the chat is open, or by using a new keybind that is unbound by default
+- Pressing enter on a line with a checkbox adds a new checkbox, and pressing it on an empty checkbox ends the list
+- Backspace and delete remove a checkbox as a whole
+- Included the license in the mod's jar file
+
 ## Version 3.2.0
 ### NeoForge 26.3, 26.2
 - Updated to NeoForge 26.3
